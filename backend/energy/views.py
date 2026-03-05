@@ -1,4 +1,5 @@
 from datetime import date, timedelta
+from django.http import HttpResponse
 from rest_framework import viewsets
 from rest_framework.decorators import action, api_view
 from rest_framework.response import Response
@@ -7,6 +8,8 @@ from .serializers import (
     BuildingSerializer, BuildingDetailSerializer,
     EnergyReadingSerializer, EmissionFactorSerializer, MonthlySummarySerializer,
 )
+from .benchmarks import get_benchmarks_for_building
+from .reports import generate_energy_report
 
 
 class BuildingViewSet(viewsets.ModelViewSet):
@@ -66,6 +69,21 @@ class BuildingViewSet(viewsets.ModelViewSet):
             "avg_co2_per_sqm": round(co2_per_sqm, 2),
         })
 
+    @action(detail=True, methods=["get"])
+    def benchmarks(self, request, pk=None):
+        building = self.get_object()
+        return Response(get_benchmarks_for_building(building))
+
+    @action(detail=True, methods=["get"])
+    def report(self, request, pk=None):
+        building = self.get_object()
+        pdf_buffer = generate_energy_report(building.id)
+        response = HttpResponse(pdf_buffer.read(), content_type="application/pdf")
+        filename = f"GreenHome_Report_{building.name.replace(' ', '_')}_{date.today()}.pdf"
+        response["Content-Disposition"] = f'attachment; filename="{filename}"'
+        response["Access-Control-Expose-Headers"] = "Content-Disposition"
+        return response
+
 
 class EnergyReadingViewSet(viewsets.ModelViewSet):
     serializer_class = EnergyReadingSerializer
@@ -118,5 +136,7 @@ def api_overview(request):
             "readings": "/api/readings/",
             "emission_factors": "/api/emission-factors/",
             "dashboard": "/api/buildings/{id}/dashboard/",
+            "benchmarks": "/api/buildings/{id}/benchmarks/",
+            "report": "/api/buildings/{id}/report/",
         },
     })

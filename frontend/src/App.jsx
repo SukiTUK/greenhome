@@ -3,63 +3,13 @@ import {
   LineChart, Line, BarChart, Bar, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, Area, AreaChart
 } from "recharts";
+import {
+  COLORS, ENERGY_COLORS, ENERGY_LABELS, ENERGY_ICONS, RATING_COLORS, MONTHS
+} from "./styles/stylesheet";
 
 const API_BASE = "http://localhost:8000/api";
 
-const COLORS = {
-  primary: "#0F4C3A",
-  primaryLight: "#1A7D5A",
-  accent: "#22C55E",
-  accentSoft: "#86EFAC",
-  warning: "#F59E0B",
-  danger: "#EF4444",
-  bg: "#F8FAF9",
-  card: "#FFFFFF",
-  text: "#1A2E28",
-  textSecondary: "#5F7A6E",
-  border: "#E2EBE7",
-  electricity: "#3B82F6",
-  gas: "#F97316",
-  heating: "#EF4444",
-  water: "#06B6D4",
-  solar: "#22C55E",
-};
-
-const ENERGY_COLORS = {
-  electricity: COLORS.electricity,
-  natural_gas: COLORS.gas,
-  heating_oil: COLORS.heating,
-  district_heating: COLORS.heating,
-  water: COLORS.water,
-  solar_generated: COLORS.solar,
-};
-
-const ENERGY_LABELS = {
-  electricity: "Electricity",
-  natural_gas: "Natural Gas",
-  heating_oil: "Heating Oil",
-  district_heating: "District Heating",
-  water: "Water",
-  solar_generated: "Solar",
-};
-
-const ENERGY_ICONS = {
-  electricity: "⚡",
-  natural_gas: "🔥",
-  heating_oil: "🛢️",
-  district_heating: "🏭",
-  water: "💧",
-  solar_generated: "☀️",
-};
-
-const RATING_COLORS = {
-  "A+": "#00845A", A: "#22C55E", B: "#84CC16", C: "#FACC15",
-  D: "#F59E0B", E: "#F97316", F: "#EF4444", G: "#991B1B",
-};
-
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-const s = {
+const style = {
   app: {
     minHeight: "100vh",
     background: `linear-gradient(135deg, ${COLORS.bg} 0%, #EEF5F1 100%)`,
@@ -201,16 +151,16 @@ function Spinner() {
 
 function StatCard({ label, value, unit, change, icon }) {
   return (
-    <div style={s.statCard}>
+    <div style={style.statCard}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
         <div>
-          <div style={s.statLabel}>{label}</div>
-          <div style={s.statValue}>
+          <div style={style.statLabel}>{label}</div>
+          <div style={style.statValue}>
             {typeof value === "number" ? value.toLocaleString("de-DE", { maximumFractionDigits: 1 }) : value}
-            <span style={s.statUnit}>{unit}</span>
+            <span style={style.statUnit}>{unit}</span>
           </div>
           {change !== undefined && change !== 0 && (
-            <div style={s.statChange(change < 0)}>
+            <div style={style.statChange(change < 0)}>
               {change < 0 ? "↓" : "↑"} {Math.abs(change).toFixed(1)}%
               <span style={{ fontWeight: 400, marginLeft: 4 }}>vs last month</span>
             </div>
@@ -233,26 +183,26 @@ function AddReadingModal({ building, onClose, onSave }) {
     if (!form.value) return;
     setSaving(true);
     try {
-      const res = await fetch(`${API_BASE}/readings/`, {
+      const result = await fetch(`${API_BASE}/readings/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ building: building.id, ...form, value: parseFloat(form.value) }),
       });
-      if (res.ok) { onSave(); onClose(); }
+      if (result.ok) { onSave(); onClose(); }
     } catch (err) { console.error("Failed to save:", err); }
     setSaving(false);
   };
 
   return (
-    <div style={s.formOverlay} onClick={onClose}>
-      <div style={s.formCard} onClick={(e) => e.stopPropagation()}>
-        <div style={s.formTitle}>Add Energy Reading</div>
+    <div style={style.formOverlay} onClick={onClose}>
+      <div style={style.formCard} onClick={(e) => e.stopPropagation()}>
+        <div style={style.formTitle}>Add Energy Reading</div>
         <div style={{ fontSize: 13, color: COLORS.textSecondary, marginBottom: 20 }}>
           Recording for: <strong>{building.name}</strong>
         </div>
-        <div style={s.formGroup}>
-          <label style={s.formLabel}>Energy Type</label>
-          <select style={s.formSelect} value={form.energy_type}
+        <div style={style.formGroup}>
+          <label style={style.formLabel}>Energy Type</label>
+          <select style={style.formSelect} value={form.energy_type}
             onChange={(e) => setForm({ ...form, energy_type: e.target.value })}>
             <option value="electricity">⚡ Electricity</option>
             <option value="natural_gas">🔥 Natural Gas</option>
@@ -263,14 +213,14 @@ function AddReadingModal({ building, onClose, onSave }) {
           </select>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: 12 }}>
-          <div style={s.formGroup}>
-            <label style={s.formLabel}>Value</label>
-            <input style={s.formInput} type="number" step="0.1" placeholder="e.g. 250"
+          <div style={style.formGroup}>
+            <label style={style.formLabel}>Value</label>
+            <input style={style.formInput} type="number" step="0.1" placeholder="e.g. 250"
               value={form.value} onChange={(e) => setForm({ ...form, value: e.target.value })} />
           </div>
-          <div style={s.formGroup}>
-            <label style={s.formLabel}>Unit</label>
-            <select style={s.formSelect} value={form.unit}
+          <div style={style.formGroup}>
+            <label style={style.formLabel}>Unit</label>
+            <select style={style.formSelect} value={form.unit}
               onChange={(e) => setForm({ ...form, unit: e.target.value })}>
               <option value="kwh">kWh</option>
               <option value="m3">m³</option>
@@ -278,19 +228,19 @@ function AddReadingModal({ building, onClose, onSave }) {
             </select>
           </div>
         </div>
-        <div style={s.formGroup}>
-          <label style={s.formLabel}>Date</label>
-          <input style={s.formInput} type="date" value={form.date}
+        <div style={style.formGroup}>
+          <label style={style.formLabel}>Date</label>
+          <input style={style.formInput} type="date" value={form.date}
             onChange={(e) => setForm({ ...form, date: e.target.value })} />
         </div>
-        <div style={s.formGroup}>
-          <label style={s.formLabel}>Notes (optional)</label>
-          <input style={s.formInput} type="text" placeholder="e.g. Meter reading #4521"
+        <div style={style.formGroup}>
+          <label style={style.formLabel}>Notes (optional)</label>
+          <input style={style.formInput} type="text" placeholder="e.g. Meter reading #4521"
             value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginTop: 8 }}>
-          <button style={s.btnSecondary} onClick={onClose}>Cancel</button>
-          <button style={{ ...s.btnPrimary, opacity: saving ? 0.6 : 1 }}
+          <button style={style.btnSecondary} onClick={onClose}>Cancel</button>
+          <button style={{ ...style.btnPrimary, opacity: saving ? 0.6 : 1 }}
             onClick={handleSubmit} disabled={saving}>
             {saving ? "Saving..." : "Save Reading"}
           </button>
@@ -326,46 +276,74 @@ export default function App() {
   const [readings, setReadings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showAddModal, setShowAddModal] = useState(false);
-
-  const fetchBuildings = useCallback(async () => {
-    try {
-      const res = await fetch(`${API_BASE}/buildings/`);
-      const data = await res.json();
-      const list = data.results || data;
-      setBuildings(list);
-      if (list.length > 0 && !selectedBuilding) setSelectedBuilding(list[0]);
-    } catch (err) { console.error("Failed to fetch buildings:", err); }
-  }, []);
-
-  const fetchDashboard = useCallback(async (buildingId) => {
-    try {
-      const res = await fetch(`${API_BASE}/buildings/${buildingId}/dashboard/`);
-      setDashboard(await res.json());
-    } catch (err) { console.error("Failed to fetch dashboard:", err); }
-  }, []);
-
-  const fetchReadings = useCallback(async (buildingId) => {
-    try {
-      const res = await fetch(`${API_BASE}/readings/?building=${buildingId}`);
-      const data = await res.json();
-      setReadings(data.results || data);
-    } catch (err) { console.error("Failed to fetch readings:", err); }
-  }, []);
-
-  useEffect(() => { fetchBuildings().then(() => setLoading(false)); }, [fetchBuildings]);
+  const [benchmarks, setBenchmarks] = useState(null);
 
   useEffect(() => {
-    if (selectedBuilding) {
-      fetchDashboard(selectedBuilding.id);
-      fetchReadings(selectedBuilding.id);
+    let mounted = true;
+    async function loadBuildings() {
+      try {
+        const response = await fetch(`${API_BASE}/buildings/`);
+        const data = await response.json();
+        const buildingList = data.results || data;
+        if (mounted) {
+          setBuildings(buildingList);
+          if (buildingList.length > 0) setSelectedBuilding(buildingList[0]);
+          setLoading(false);
+        }
+      } catch (error) {
+        console.error("Failed to fetch buildings:", error);
+        if (mounted) setLoading(false);
+      }
     }
-  }, [selectedBuilding, fetchDashboard, fetchReadings]);
+    loadBuildings();
+    return () => { mounted = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!selectedBuilding) return;
+    let mounted = true;
+    async function loadBuildingData() {
+      try {
+        const [dashboardResponse, readingsResponse, benchmarksResponse] = await Promise.all([
+          fetch(`${API_BASE}/buildings/${selectedBuilding.id}/dashboard/`),
+          fetch(`${API_BASE}/readings/?building=${selectedBuilding.id}`),
+          fetch(`${API_BASE}/buildings/${selectedBuilding.id}/benchmarks/`),
+        ]);
+        if (mounted) {
+          setDashboard(await dashboardResponse.json());
+          const readingsData = await readingsResponse.json();
+          setReadings(readingsData.results || readingsData);
+          setBenchmarks(await benchmarksResponse.json());
+        }
+      } catch (error) { console.error("Failed to load building data:", error); }
+    }
+    loadBuildingData();
+    return () => { mounted = false; };
+  }, [selectedBuilding]);
 
   const refreshData = () => {
-    if (selectedBuilding) {
-      fetchDashboard(selectedBuilding.id);
-      fetchReadings(selectedBuilding.id);
-    }
+    if (!selectedBuilding) return;
+    Promise.all([
+      fetch(`${API_BASE}/buildings/${selectedBuilding.id}/dashboard/`).then(response => response.json()),
+      fetch(`${API_BASE}/readings/?building=${selectedBuilding.id}`).then(response => response.json()),
+    ]).then(([dashboardData, readingsData]) => {
+      setDashboard(dashboardData);
+      setReadings(readingsData.results || readingsData);
+    }).catch(console.error);
+  };
+
+  const downloadReport = async () => {
+    if (!selectedBuilding) return;
+    try {
+      const response = await fetch(`${API_BASE}/buildings/${selectedBuilding.id}/report/`);
+      const pdfBlob = await response.blob();
+      const downloadUrl = window.URL.createObjectURL(pdfBlob);
+      const link = document.createElement("a");
+      link.href = downloadUrl;
+      link.download = `GreenHome_Report_${selectedBuilding.name.replace(/ /g, "_")}.pdf`;
+      link.click();
+      window.URL.revokeObjectURL(downloadUrl);
+    } catch (error) { console.error("Failed to download report:", error); }
   };
 
   const monthlyTrends = (dashboard?.monthly_trends || [])
@@ -385,48 +363,56 @@ export default function App() {
     color: ENERGY_COLORS[type] || "#999",
   }));
 
-  if (loading) return <div style={s.app}><Spinner /></div>;
+  if (loading) return <div style={style.app}><Spinner /></div>;
 
   return (
-    <div style={s.app}>
-      <header style={s.header}>
-        <div style={s.logo}>
-          <div style={s.logoIcon}>🌱</div>
+    <div style={style.app}>
+      <header style={style.header}>
+        <div style={style.logo}>
+          <div style={style.logoIcon}>🌱</div>
           <div>
-            <div style={s.logoText}>GreenHome</div>
-            <div style={s.logoSub}>Household Energy Tracker</div>
+            <div style={style.logoText}>GreenHome</div>
+            <div style={style.logoSub}>Household Energy Tracker</div>
           </div>
         </div>
-        <nav style={s.nav}>
+        <nav style={style.nav}>
           {["dashboard", "readings"].map((v) => (
-            <button key={v} style={s.navBtn(view === v)} onClick={() => setView(v)}>
+            <button key={v} style={style.navBtn(view === v)} onClick={() => setView(v)}>
               {v === "dashboard" ? "📊 Dashboard" : "📋 Readings"}
             </button>
           ))}
         </nav>
       </header>
 
-      <main style={s.main}>
-        <div style={s.buildingSelector}>
+      <main style={style.main}>
+        <div style={style.buildingSelector}>
           {buildings.map((b) => (
-            <button key={b.id} style={s.buildingChip(selectedBuilding?.id === b.id)}
+            <button key={b.id} style={style.buildingChip(selectedBuilding?.id === b.id)}
               onClick={() => setSelectedBuilding(b)}>
               {b.building_type === "house" ? "🏠" : "🏢"} {b.name}
             </button>
           ))}
+          <button style={{
+            padding: "10px 20px", borderRadius: 12, border: "none",
+            background: COLORS.primary, color: "white", fontSize: 14,
+            fontWeight: 600, cursor: "pointer", display: "flex",
+            alignItems: "center", gap: 6, marginLeft: "auto",
+          }} onClick={downloadReport}>
+            📄 Download PDF Report
+          </button>
         </div>
 
         {view === "dashboard" && dashboard && (
           <>
-            <div style={s.statsGrid}>
+            <div style={style.statsGrid}>
               <StatCard label="Total CO₂ Emissions" value={dashboard.total_co2_kg} unit="kg" icon="🌍" />
               <StatCard label="Total Energy Used" value={dashboard.total_kwh} unit="kWh" icon="⚡" />
               <StatCard label="Monthly Change" value={Math.abs(dashboard.month_over_month_change)}
                 unit="%" change={dashboard.month_over_month_change} icon="📈" />
-              <div style={s.statCard}>
-                <div style={s.statLabel}>Efficiency Rating</div>
+              <div style={style.statCard}>
+                <div style={style.statLabel}>Efficiency Rating</div>
                 <div style={{ display: "flex", alignItems: "center", gap: 16, marginTop: 8 }}>
-                  <div style={s.ratingBadge(dashboard.efficiency_rating)}>
+                  <div style={style.ratingBadge(dashboard.efficiency_rating)}>
                     {dashboard.efficiency_rating}
                   </div>
                   <div>
@@ -441,9 +427,9 @@ export default function App() {
               </div>
             </div>
 
-            <div style={s.chartsGrid}>
-              <div style={s.chartCard}>
-                <div style={s.chartTitle}>Monthly CO₂ Emissions Trend</div>
+            <div style={style.chartsGrid}>
+              <div style={style.chartCard}>
+                <div style={style.chartTitle}>Monthly CO₂ Emissions Trend</div>
                 {monthlyTrends.length > 0 ? (
                   <ResponsiveContainer width="100%" height={280}>
                     <AreaChart data={monthlyTrends}>
@@ -461,11 +447,11 @@ export default function App() {
                         strokeWidth={2.5} fill="url(#co2Gradient)" />
                     </AreaChart>
                   </ResponsiveContainer>
-                ) : <div style={s.emptyState}>No data yet</div>}
+                ) : <div style={style.emptyState}>No data yet</div>}
               </div>
 
-              <div style={s.chartCard}>
-                <div style={s.chartTitle}>CO₂ by Energy Source</div>
+              <div style={style.chartCard}>
+                <div style={style.chartTitle}>CO₂ by Energy Source</div>
                 {co2ByType.length > 0 ? (
                   <ResponsiveContainer width="100%" height={280}>
                     <PieChart>
@@ -481,12 +467,12 @@ export default function App() {
                       )} />
                     </PieChart>
                   </ResponsiveContainer>
-                ) : <div style={s.emptyState}>No data yet</div>}
+                ) : <div style={style.emptyState}>No data yet</div>}
               </div>
             </div>
 
-            <div style={s.chartCard}>
-              <div style={s.chartTitle}>Monthly Energy Breakdown</div>
+            <div style={style.chartCard}>
+              <div style={style.chartTitle}>Monthly Energy Breakdown</div>
               {monthlyTrends.length > 0 ? (
                 <ResponsiveContainer width="100%" height={300}>
                   <BarChart data={monthlyTrends}>
@@ -500,49 +486,124 @@ export default function App() {
                     <Bar dataKey="heating" name="Heating" fill={COLORS.heating} radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
-              ) : <div style={s.emptyState}>No data yet</div>}
+              ) : <div style={style.emptyState}>No data yet</div>}
             </div>
+            {benchmarks && (
+              <div style={{ ...style.chartCard, marginTop: 20 }}>
+                <div style={style.chartTitle}>Comparison with German Household Averages</div>
+                <div style={{ fontSize: 13, color: COLORS.textSecondary, marginBottom: 16 }}>
+                  Based on BDEW, Heizspiegel Deutschland, and Umweltbundesamt 2024
+                  for a {selectedBuilding?.num_residents}-person household
+                  in {selectedBuilding?.area_sqm} m² {selectedBuilding?.building_type}.
+                </div>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 16 }}>
+                  {[
+                    {
+                      label: "Electricity", icon: "⚡",
+                      actual: Math.round((dashboard?.co2_by_type?.electricity || 0) / 0.380),
+                      benchmark: benchmarks.annual.electricity_kwh,
+                      unit: "kWh/yr",
+                    },
+                    {
+                      label: "Heating", icon: "🔥",
+                      actual: Math.round(
+                        ((dashboard?.co2_by_type?.natural_gas || 0) / 0.201) +
+                        ((dashboard?.co2_by_type?.district_heating || 0) / 0.120)
+                      ),
+                      benchmark: benchmarks.annual.heating_kwh,
+                      unit: "kWh/yr",
+                    },
+                    {
+                      label: "Total CO₂", icon: "🌍",
+                      actual: Math.round(dashboard?.total_co2_kg || 0),
+                      benchmark: benchmarks.annual.total_co2_kg,
+                      unit: "kg/yr",
+                    },
+                  ].map((item, i) => {
+                    const percentage = item.benchmark > 0
+                      ? ((item.actual - item.benchmark) / item.benchmark * 100) : 0;
+                    const isBelowAverage = percentage <= 0;
+                    return (
+                      <div key={i} style={{
+                        padding: 16, borderRadius: 12, border: `1px solid ${COLORS.border}`,
+                        background: isBelowAverage ? "#F0FDF4" : "#FEF2F2",
+                      }}>
+                        <div style={{ fontSize: 13, color: COLORS.textSecondary, marginBottom: 8 }}>
+                          {item.icon} {item.label}
+                        </div>
+                        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
+                          <span style={{ fontSize: 12 }}>You</span>
+                          <strong style={{ fontSize: 14 }}>{item.actual.toLocaleString("de-DE")} {item.unit}</strong>
+                        </div>
+                        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
+                          <span style={{ fontSize: 12 }}>German avg</span>
+                          <span style={{ fontSize: 14, color: COLORS.textSecondary }}>
+                            {item.benchmark.toLocaleString("de-DE")} {item.unit}
+                          </span>
+                        </div>
+                        <div style={{
+                          height: 8, borderRadius: 4, background: COLORS.border, overflow: "hidden",
+                        }}>
+                          <div style={{
+                            height: "100%", borderRadius: 4,
+                            width: `${Math.min(100, (item.actual / item.benchmark) * 100)}%`,
+                            background: isBelowAverage ? COLORS.accent : COLORS.danger,
+                            transition: "width 0.5s",
+                          }} />
+                        </div>
+                        <div style={{
+                          fontSize: 12, fontWeight: 600, marginTop: 6,
+                          color: isBelowAverage ? COLORS.accent : COLORS.danger,
+                        }}>
+                          {isBelowAverage ? "↓" : "↑"} {Math.abs(percentage).toFixed(0)}% {isBelowAverage ? "below" : "above"} average
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </>
         )}
 
         {view === "readings" && (
-          <div style={s.chartCard}>
+          <div style={style.chartCard}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
-              <div style={s.chartTitle}>Energy Readings</div>
-              <button style={s.btnAdd} onClick={() => setShowAddModal(true)}>+ Add Reading</button>
+              <div style={style.chartTitle}>Energy Readings</div>
+              <button style={style.btnAdd} onClick={() => setShowAddModal(true)}>+ Add Reading</button>
             </div>
             {readings.length > 0 ? (
               <div style={{ overflowX: "auto" }}>
-                <table style={s.table}>
+                <table style={style.table}>
                   <thead>
                     <tr>
-                      <th style={s.th}>Date</th>
-                      <th style={s.th}>Type</th>
-                      <th style={s.th}>Value</th>
-                      <th style={s.th}>CO₂</th>
-                      <th style={s.th}>Notes</th>
+                      <th style={style.th}>Date</th>
+                      <th style={style.th}>Type</th>
+                      <th style={style.th}>Value</th>
+                      <th style={style.th}>CO₂</th>
+                      <th style={style.th}>Notes</th>
                     </tr>
                   </thead>
                   <tbody>
                     {readings.map((r) => (
                       <tr key={r.id}>
-                        <td style={{ ...s.td, ...s.tdFirst, fontWeight: 500 }}>
+                        <td style={{ ...style.td, ...style.tdFirst, fontWeight: 500 }}>
                           {new Date(r.date).toLocaleDateString("de-DE")}
                         </td>
-                        <td style={s.td}>
-                          <span style={s.energyBadge(r.energy_type)}>
+                        <td style={style.td}>
+                          <span style={style.energyBadge(r.energy_type)}>
                             {ENERGY_ICONS[r.energy_type]} {ENERGY_LABELS[r.energy_type]}
                           </span>
                         </td>
-                        <td style={s.td}>
+                        <td style={style.td}>
                           <strong>{r.value.toLocaleString("de-DE")}</strong> {r.unit}
                         </td>
-                        <td style={s.td}>
+                        <td style={style.td}>
                           <span style={{ color: COLORS.primary, fontWeight: 600 }}>
                             {r.co2_kg?.toFixed(2)} kg
                           </span>
                         </td>
-                        <td style={{ ...s.td, ...s.tdLast, color: COLORS.textSecondary }}>
+                        <td style={{ ...style.td, ...style.tdLast, color: COLORS.textSecondary }}>
                           {r.notes || "—"}
                         </td>
                       </tr>
@@ -551,7 +612,7 @@ export default function App() {
                 </table>
               </div>
             ) : (
-              <div style={s.emptyState}>
+              <div style={style.emptyState}>
                 <div style={{ fontSize: 48, marginBottom: 16 }}>📊</div>
                 <div style={{ fontSize: 16, fontWeight: 600, marginBottom: 8 }}>No readings yet</div>
                 <div style={{ fontSize: 14 }}>Start tracking by adding your first reading.</div>
